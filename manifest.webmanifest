@@ -1,0 +1,23 @@
+{
+  "name": "Lead BHT Shift Checklist",
+  "short_name": "Lead BHT",
+  "description": "Offline shift checklist for Lead Behavioral Health Technicians.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10181C",
+  "theme_color": "#10181C",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

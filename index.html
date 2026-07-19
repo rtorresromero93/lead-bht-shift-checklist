@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#10181C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lead BHT Shift">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Shift Checklist — Lead BHT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#10181C; --panel:#1B2730; --panel-2:#22303B; --line:#2C3B45;
+    --mint:#4ADE9C; --mint-dim:#2C6B4F; --amber:#F0A63D; --amber-dim:#7A5A26;
+    --coral:#FF6B5B; --coral-dim:#7A3A32; --text:#E8ECE9; --muted:#8B9A97; --faint:#5B6B68;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+  body{font-family:'Inter',system-ui,sans-serif;min-height:100vh;padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+  button,input{font:inherit}
+  .mono{font-family:'JetBrains Mono',monospace}.display{font-family:'Space Grotesk',sans-serif}
+  .topbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg) 78%,rgba(16,24,28,0));padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+  .topbar-inner{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px}
+  .top-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+  .brand{font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .clock{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;color:var(--text);line-height:1}
+  .clock-sub{font-size:11px;color:var(--muted);margin-top:3px}.pct-wrap{text-align:right}
+  .pct{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--mint);line-height:1}
+  .pct-label{font-size:10px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-top:3px}
+  .vitals{position:relative;height:26px;border-radius:8px;background:var(--panel-2);overflow:hidden;border:1px solid var(--line)}
+  .vitals-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--mint-dim),var(--mint));width:0%;transition:width .4s ease}
+  .vitals-marks{position:absolute;inset:0;display:flex}.vitals-mark{flex:1;border-right:1px solid rgba(16,24,28,.35)}.vitals-mark:last-child{border-right:none}
+  .vitals-dot{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--text);transform:translate(-50%,-50%);box-shadow:0 0 0 4px rgba(232,236,233,.15);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .vitals-labels{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--faint);font-family:'JetBrains Mono',monospace}
+  .shift-controls{display:flex;gap:8px;margin-top:12px}
+  .seg{flex:1;text-align:center;padding:9px 6px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Space Grotesk',sans-serif}
+  .seg.active{background:var(--mint-dim);color:var(--mint);border-color:var(--mint)}
+  .time-input-row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.time-input-row label{font-size:11px;color:var(--muted)}
+  .time-input-row input[type=time]{background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font-family:'JetBrains Mono',monospace;font-size:13px}
+  .reset-btn{margin-left:auto;font-size:11px;color:var(--coral);background:none;border:1px solid var(--coral-dim);padding:6px 10px;border-radius:8px;font-weight:600;cursor:pointer}
+  main{padding:6px 16px 0}.section{margin-bottom:14px;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}.section.done{opacity:.55}
+  .section-head{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;user-select:none}
+  .section-badge{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;flex-shrink:0}
+  .badge-start{background:var(--mint-dim);color:var(--mint)}.badge-round{background:var(--amber-dim);color:var(--amber)}.badge-ongoing{background:var(--coral-dim);color:var(--coral)}.badge-end{background:var(--mint-dim);color:var(--mint)}
+  .section-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;flex:1}.section-sub{font-size:11px;color:var(--muted);margin-top:1px}
+  .section-count{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}.chev{color:var(--faint);font-size:12px;transition:transform .2s ease}.section.collapsed .chev{transform:rotate(-90deg)}
+  .section-body{padding:0 14px 14px}.section.collapsed .section-body{display:none}
+  .item{display:flex;align-items:flex-start;gap:11px;padding:11px 8px;border-radius:10px;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:none}
+  .check{width:24px;height:24px;border-radius:7px;flex-shrink:0;margin-top:1px;border:2px solid var(--faint);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .check.checked{background:var(--mint);border-color:var(--mint)}.check.checked::after{content:"✓";color:var(--bg);font-size:14px;font-weight:700}
+  .item-text{font-size:14px;line-height:1.4;flex:1;padding-top:1px}.item.checked .item-text{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
+  .item-del{color:var(--faint);font-size:16px;padding:2px 6px;cursor:pointer;flex-shrink:0}
+  .round-card{border-radius:12px;border:1px solid var(--line);margin-bottom:8px;overflow:hidden;background:var(--panel-2)}.round-card.current{border-color:var(--amber)}.round-card.done-round{opacity:.5}
+  .round-head{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer}.round-time{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--amber);width:60px;flex-shrink:0}
+  .round-card.done-round .round-time{color:var(--muted)}.round-label{font-size:13px;font-weight:600;flex:1}.now-tag{font-size:9px;background:var(--amber);color:var(--bg);padding:2px 6px;border-radius:5px;font-weight:700;letter-spacing:.03em}
+  .round-body{padding:2px 12px 10px}.round-intro{font-size:11px;color:var(--faint);padding:4px 4px 6px;line-height:1.5}
+  .unit-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(44,59,69,.6)}.unit-row:last-child{border-bottom:none}
+  .unit-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--faint);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center}.unit-check.checked{background:var(--amber);border-color:var(--amber)}.unit-check.checked::after{content:"✓";color:var(--bg);font-size:12px;font-weight:700}
+  .unit-label{font-size:13px;flex:1;cursor:pointer}.unit-row.checked .unit-label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
+  .round-count{font-size:10px;color:var(--muted);font-weight:500;margin-top:2px}
+  .add-row{display:flex;gap:8px;padding:10px 8px 2px}.add-row input{flex:1;background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 10px;font-size:13px}.add-row input::placeholder{color:var(--faint)}
+  .add-row button{background:var(--panel-2);border:1px solid var(--mint-dim);color:var(--mint);border-radius:9px;padding:0 14px;font-weight:700;cursor:pointer;font-size:16px}
+  .privacy{margin:4px 16px 0;padding:10px 12px;border:1px solid var(--amber-dim);border-radius:12px;color:var(--muted);font-size:11px;line-height:1.45;background:rgba(122,90,38,.12)}
+  footer{padding:20px 16px 10px;text-align:center;color:var(--faint);font-size:11px}::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="top-row">
+      <div><div class="brand">Lead BHT · Shift Log</div><div class="clock" id="clockNow">--:--</div><div class="clock-sub" id="clockSub">loading…</div></div>
+      <div class="pct-wrap"><div class="pct" id="pctDone">0%</div><div class="pct-label">checklist</div></div>
+    </div>
+    <div class="vitals"><div class="vitals-fill" id="vitalsFill"></div><div class="vitals-marks" id="vitalsMarks"></div><div class="vitals-dot" id="vitalsDot" style="left:0%"></div></div>
+    <div class="vitals-labels"><span id="shiftStartLbl">7:00</span><span id="shiftEndLbl">--:--</span></div>
+    <div class="shift-controls"><div class="seg active" id="seg8">8 hr · 7:00–3:30</div><div class="seg" id="seg12">12 hr · 7:00–7:30</div></div>
+    <div class="shift-controls" style="margin-top:8px"><div class="seg active" id="int2">Round every 2 hr</div><div class="seg" id="int3">Round every 3 hr</div></div>
+    <div class="time-input-row"><label for="startInput">Actual start</label><input type="time" id="startInput" value="07:00"><button class="reset-btn" id="resetBtn">Reset shift</button></div>
+  </div>
+</div>
+<div class="privacy">Operational checklist only. Do not enter patient names, MRNs, diagnoses, room-specific identifiers, or other protected health information.</div>
+<main id="main"></main>
+<footer>Checklist data remains in this browser unless the browser or app data is cleared.</footer>
+<script>
+(function(){
+  const STORAGE_TEMPLATE_KEY='lbht-custom-items-v1'; let todayKey=null,state=null,saveTimer=null;
+  const SECTIONS_DEF=[
+    {id:'start',badge:'START',badgeClass:'badge-start',title:'Start of Shift',sub:'First ~20 minutes',items:[
+      "Get verbal/written handoff report from outgoing Lead BHT","Review patient census and current risk levels",
+      "Check overnight incident, seclusion & restraint reports","Walk the unit — visual safety check of the environment",
+      "Confirm crisis response radio/pager and emergency equipment work","Confirm BHT staffing assignments for this shift",
+      "Check for any restraint debriefs not yet logged in RedCap"]},
+    {id:'rounds',badge:'RND',badgeClass:'badge-round',title:'Safety Rounds',sub:'',dynamic:true},
+    {id:'ongoing',badge:'ANY',badgeClass:'badge-ongoing',title:'Ongoing / As-Needed Duties',sub:'Whenever they come up this shift',items:[
+      "Respond to Crisis Intervention codes as point person","Assist with restraint application/removal per provider or nurse order",
+      "Audit any violent restraints for correct documentation","Complete RedCap restraint debrief after any restraint episode",
+      "Chart audits for ASQ compliance (Med-Surg, PICU, ICU, ED)","Supervise / support behavioral health technicians",
+      "Assist with ADLs, vitals, and weights as needed","Point-of-care testing as ordered",
+      "Identify, report, and resolve unit problems","Attend scheduled committee or group meetings"]},
+    {id:'end',badge:'END',badgeClass:'badge-end',title:'End of Shift',sub:'Last ~30 minutes',items:[
+      "Complete all EHR documentation for the shift","Finish incident reports / seclusion & restraint paperwork",
+      "Confirm all restraint debriefs are logged in RedCap","Give verbal handoff report to oncoming Lead BHT",
+      "Update patient risk / safety plans for oncoming shift","Secure the unit — confirm milieu is safe for shift change",
+      "Report any supply or equipment issues"]}
+  ];
+  const UNITS=[
+    {id:'ms6',label:'Med/Surg — 6th Floor'},{id:'ms7',label:'Med/Surg — 7th Floor'},
+    {id:'ms8',label:'Med/Surg — 8th Floor'},{id:'ic5',label:'Integrated Care — 5th Floor'},
+    {id:'picu3',label:'PICU — 3rd Floor'},{id:'ed1m',label:'ED Medical — 1st Floor'},
+    {id:'ed1b',label:'ED Behavioral — 1st Floor'}
+  ];
+  const pad=n=>String(n).padStart(2,'0');
+  function fmtTime(mins){let h=Math.floor(mins/60),m=mins%60,ap=h>=12?'PM':'AM';let h12=h%12||12;return h12+':'+pad(m)+' '+ap}
+  function fmtTimeShort(mins){let h=Math.floor(mins/60),m=mins%60,h12=h%12||12;return h12+':'+pad(m)}
+  function todayStr(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function nowMinutes(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+  function defaultState(){return{shiftLen:8,startTime:'07:00',roundInterval:2,checked:{},customItems:{}}}
+  function storageGet(key){try{const v=localStorage.getItem(key);return v!==null?{value:v}:null}catch(e){return null}}
+  function storageSet(key,value){try{localStorage.setItem(key,value);return true}catch(e){console.error(e);return false}}
+  function loadState(){
+    todayKey='shift:'+todayStr();
+    try{const res=storageGet(todayKey);if(res&&res.value)state=JSON.parse(res.value)}catch(e){}
+    if(!state)state=defaultState(); if(!state.roundInterval)state.roundInterval=2;if(!state.customItems)state.customItems={};
+    try{const custom=storageGet(STORAGE_TEMPLATE_KEY);if(custom&&custom.value)state.customItems=JSON.parse(custom.value)}catch(e){}
+  }
+  function saveStateSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>storageSet(todayKey,JSON.stringify(state)),250)}
+  function saveCustomItems(){storageSet(STORAGE_TEMPLATE_KEY,JSON.stringify(state.customItems))}
+  function startMinutes(){const [h,m]=state.startTime.split(':').map(Number);return h*60+m}
+  function shiftEndMinutes(){return startMinutes()+state.shiftLen*60+30}
+  function buildRounds(){const start=startMinutes(),end=shiftEndMinutes(),interval=state.roundInterval*60,rounds=[];let t=start+interval,idx=1;while(t<end-15){rounds.push({id:'round-'+idx,time:t,label:'Round '+idx});t+=interval;idx++}return rounds}
+  const isChecked=key=>!!state.checked[key];
+  function toggle(key){state.checked[key]=!state.checked[key];saveStateSoon();render()}
+  function sectionAllItems(sec){if(sec.dynamic){const keys=[];buildRounds().forEach(r=>UNITS.forEach(u=>keys.push(r.id+'-'+u.id)));return keys}
+    return sec.items.map((_,i)=>sec.id+'-'+i).concat((state.customItems[sec.id]||[]).map((_,i)=>sec.id+'-c'+i))}
+  function render(){renderClock();renderVitals();renderSections()}
+  function renderClock(){const now=new Date(),start=startMinutes(),end=shiftEndMinutes(),cur=nowMinutes();document.getElementById('clockNow').textContent=fmtTime(cur);
+    let sub=cur<start?'Shift starts at '+fmtTimeShort(start):cur>end?'Shift ended at '+fmtTimeShort(end):Math.floor((end-cur)/60)+'h '+((end-cur)%60)+'m left on shift';
+    document.getElementById('clockSub').textContent=sub;document.getElementById('shiftStartLbl').textContent=fmtTimeShort(start);document.getElementById('shiftEndLbl').textContent=fmtTimeShort(end)}
+  function renderVitals(){const start=startMinutes(),end=shiftEndMinutes(),cur=nowMinutes();let pct=Math.max(0,Math.min(100,((cur-start)/(end-start))*100));
+    document.getElementById('vitalsFill').style.width=pct+'%';document.getElementById('vitalsDot').style.left=pct+'%';
+    const marks=document.getElementById('vitalsMarks');marks.innerHTML='';for(let i=0;i<Math.round((end-start)/60);i++){const d=document.createElement('div');d.className='vitals-mark';marks.appendChild(d)}}
+  function computePct(){let total=0,done=0;SECTIONS_DEF.forEach(sec=>{const keys=sectionAllItems(sec);total+=keys.length;keys.forEach(k=>{if(isChecked(k))done++})});return total?Math.round(done/total*100):0}
+  function renderSections(){document.getElementById('pctDone').textContent=computePct()+'%';const main=document.getElementById('main');main.innerHTML='';
+    SECTIONS_DEF.forEach(sec=>{const keys=sectionAllItems(sec),doneCount=keys.filter(isChecked).length,allDone=keys.length>0&&doneCount===keys.length;
+      const secEl=document.createElement('div');secEl.className='section'+(allDone?' done':'')+(state['_collapsed_'+sec.id]?' collapsed':'');
+      const head=document.createElement('div');head.className='section-head';const subText=sec.dynamic?`7 units, every ${state.roundInterval} hr from your start time`:sec.sub;
+      head.innerHTML=`<div class="section-badge ${sec.badgeClass}">${sec.badge}</div><div style="flex:1"><div class="section-title">${sec.title}</div><div class="section-sub">${subText}</div></div><div class="section-count">${doneCount}/${keys.length}</div><div class="chev">▾</div>`;
+      head.onclick=()=>{state['_collapsed_'+sec.id]=!state['_collapsed_'+sec.id];saveStateSoon();render()};secEl.appendChild(head);
+      const body=document.createElement('div');body.className='section-body';
+      if(sec.dynamic)renderRoundsBody(body);else{sec.items.forEach((text,i)=>body.appendChild(makeItemRow(sec.id+'-'+i,text,sec.id,i,false)));
+        (state.customItems[sec.id]||[]).forEach((text,i)=>body.appendChild(makeItemRow(sec.id+'-c'+i,text,sec.id,i,true)));body.appendChild(makeAddRow(sec.id))}
+      secEl.appendChild(body);main.appendChild(secEl)})}
+  function makeItemRow(key,text,secId,idx,isCustom){const row=document.createElement('div');row.className='item'+(isChecked(key)?' checked':'');
+    const box=document.createElement('div');box.className='check'+(isChecked(key)?' checked':'');box.onclick=()=>toggle(key);row.appendChild(box);
+    const t=document.createElement('div');t.className='item-text';t.textContent=text;t.onclick=()=>toggle(key);row.appendChild(t);
+    if(isCustom){const del=document.createElement('div');del.className='item-del';del.textContent='✕';del.onclick=e=>{e.stopPropagation();state.customItems[secId].splice(idx,1);delete state.checked[key];saveCustomItems();saveStateSoon();render()};row.appendChild(del)}
+    return row}
+  function makeAddRow(secId){const row=document.createElement('div');row.className='add-row';const input=document.createElement('input');input.placeholder='Add a task for your unit…';const btn=document.createElement('button');btn.textContent='+';
+    const add=()=>{const v=input.value.trim();if(!v)return;(state.customItems[secId]??=[]).push(v);input.value='';saveCustomItems();render()};btn.onclick=add;input.onkeydown=e=>{if(e.key==='Enter')add()};row.append(input,btn);return row}
+  function roundDoneCount(id){return UNITS.filter(u=>isChecked(id+'-'+u.id)).length}
+  function renderRoundsBody(body){const rounds=buildRounds(),cur=nowMinutes();let currentId=null;for(const r of rounds){if(cur>=r.time-5&&roundDoneCount(r.id)<UNITS.length){currentId=r.id;break}}
+    rounds.forEach(r=>{const doneCount=roundDoneCount(r.id),allDone=doneCount===UNITS.length,card=document.createElement('div');card.className='round-card'+(r.id===currentId?' current':'')+(allDone?' done-round':'');
+      const head=document.createElement('div');head.className='round-head';head.innerHTML=`<div class="round-time">${fmtTimeShort(r.time)}</div><div style="flex:1"><div class="round-label">${r.label}</div><div class="round-count">${doneCount}/${UNITS.length} units checked</div></div>${r.id===currentId?'<div class="now-tag">DUE</div>':''}`;card.appendChild(head);
+      const rb=document.createElement('div');rb.className='round-body';const intro=document.createElement('div');intro.className='round-intro';intro.textContent='Each floor: safety scan, high-risk check-in, note escalation, ASQ audit as due.';rb.appendChild(intro);
+      UNITS.forEach(u=>{const key=r.id+'-'+u.id,row=document.createElement('div');row.className='unit-row'+(isChecked(key)?' checked':'');const box=document.createElement('div');box.className='unit-check'+(isChecked(key)?' checked':'');box.onclick=()=>toggle(key);const label=document.createElement('div');label.className='unit-label';label.textContent=u.label;label.onclick=()=>toggle(key);row.append(box,label);rb.appendChild(row)});
+      card.appendChild(rb);body.appendChild(card)})}
+  function wireControls(){
+    seg8.onclick=()=>{state.shiftLen=8;applyStateToControls();saveStateSoon();render()};seg12.onclick=()=>{state.shiftLen=12;applyStateToControls();saveStateSoon();render()};
+    startInput.onchange=e=>{state.startTime=e.target.value;saveStateSoon();render()};int2.onclick=()=>{state.roundInterval=2;applyStateToControls();saveStateSoon();render()};
+    int3.onclick=()=>{state.roundInterval=3;applyStateToControls();saveStateSoon();render()};resetBtn.onclick=()=>{if(confirm('Reset all checkmarks for this shift? Your custom tasks will stay.')){state.checked={};saveStateSoon();render()}}
+  }
+  function applyStateToControls(){startInput.value=state.startTime;seg8.classList.toggle('active',state.shiftLen===8);seg12.classList.toggle('active',state.shiftLen===12);int2.classList.toggle('active',state.roundInterval===2);int3.classList.toggle('active',state.roundInterval===3)}
+  function init(){loadState();applyStateToControls();wireControls();render();setInterval(render,30000);if('serviceWorker'in navigator){navigator.serviceWorker.register('./service-worker.js').catch(console.error)}}
+  init();
+})();
+</script>
+</body>
+</html>
